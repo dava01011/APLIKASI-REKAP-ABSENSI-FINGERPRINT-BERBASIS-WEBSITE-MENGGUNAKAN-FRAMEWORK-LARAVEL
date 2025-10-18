@@ -1,0 +1,56 @@
+/* HEADER */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: #fff;
+    position: relative;
+    z-index: 2000; /* header di atas sidebar */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.sidebar-toggle {
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    margin-right: 15px;
+    z-index: 2100; /* tombol di atas header & sidebar */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.sidebar-toggle:hover {
+    background: var(--secondary);
+    transform: scale(1.05);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+}
+
+.page-title h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0;
+}
+
+/* Responsive Header */
+@media (max-width: 992px) {
+    .search-box input {
+        width: 180px;
+    }
+
+    .user-info {
+        display: none;
+    }
+}
