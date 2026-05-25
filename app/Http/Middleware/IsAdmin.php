@@ -9,16 +9,22 @@ use Symfony\Component\HttpFoundation\Response;
 
 class IsAdmin
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->role === 'admin') {
-            return $next($request);
+        if (Auth::check()) {
+            $role = Auth::user()->role;
+
+            // HANYA izinkan admin
+            if ($role === 'admin') {
+                return $next($request);
+            }
+
+            // Jika guru mencoba akses admin, redirect ke dashboard guru
+            if ($role === 'guru') {
+                return redirect('/guru/dashboard')->withErrors(['email' => 'Anda tidak memiliki akses ke halaman admin.']);
+            }
         }
-        return redirect('/login')->withErrors(['email' => 'Anda tidak memiliki akses admin.']);
+
+        return redirect('/login')->withErrors(['email' => 'Anda tidak memiliki akses ke halaman ini.']);
     }
 }

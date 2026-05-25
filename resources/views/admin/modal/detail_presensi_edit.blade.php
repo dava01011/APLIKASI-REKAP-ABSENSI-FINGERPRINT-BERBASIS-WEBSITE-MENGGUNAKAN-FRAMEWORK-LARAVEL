@@ -1,9 +1,10 @@
 {{-- Modal Edit Presensi --}}
-<div class="modal fade" id="editPresensiModal{{ $data->id }}" tabindex="-1" aria-labelledby="editPresensiModalLabel{{ $data->id }}" aria-hidden="true">
+<div class="modal fade" id="editPresensiModal{{ $data->id }}" tabindex="-1"
+    aria-labelledby="editPresensiModalLabel{{ $data->id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="{{ route('admin.detail_presensi.update', $data->id) }}" method="POST">
-                @csrf
+            <form action="{{ route(auth()->user()->role == 'guru' ? 'guru.detail_presensi.update' : 'admin.detail_presensi.update', $data->id) }}" method="POST">
+@csrf
                 @method('PUT')
 
                 <div class="modal-header">
@@ -33,7 +34,8 @@
                             </div>
                             <div class="col-md-6">
                                 <strong>Status Saat Ini:</strong><br>
-                                <span class="badge bg-{{ $data->status == 'hadir' ? 'success' : ($data->status == 'izin' ? 'warning' : ($data->status == 'sakit' ? 'info' : 'danger')) }}">
+                                <span
+                                    class="badge bg-{{ $data->status == 'hadir' ? 'success' : ($data->status == 'izin' ? 'warning' : ($data->status == 'sakit' ? 'info' : 'danger')) }}">
                                     {{ ucfirst($data->status) }}
                                 </span>
                             </div>
@@ -58,12 +60,8 @@
                         <label for="dispensasi{{ $data->id }}" class="form-label">
                             <strong>Dispensasi</strong>
                         </label>
-                        <textarea name="dispensasi"
-                                  id="dispensasi{{ $data->id }}"
-                                  class="form-control"
-                                  rows="3"
-                                  placeholder="Masukkan keterangan dispensasi (opsional)"
-                                  maxlength="150">{{ $data->dispensasi ?? '' }}</textarea>
+                        <textarea name="dispensasi" id="dispensasi{{ $data->id }}" class="form-control" rows="3"
+                            placeholder="Masukkan keterangan dispensasi (opsional)" maxlength="150">{{ $data->dispensasi ?? '' }}</textarea>
                         <div class="form-text">Maksimal 150 karakter</div>
                     </div>
 
@@ -71,11 +69,15 @@
                     <div class="row">
                         <div class="col-md-6">
                             <label class="form-label"><strong>Jam Masuk</strong></label>
-                            <p class="form-control bg-light">{{ $data->jam_masuk ? \Carbon\Carbon::parse($data->jam_masuk)->format('H:i') : 'Belum absen' }}</p>
+                            <p class="form-control bg-light">
+                                {{ $data->jam_masuk ? \Carbon\Carbon::parse($data->jam_masuk)->format('H:i') : 'Belum absen' }}
+                            </p>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><strong>Jam Pulang</strong></label>
-                            <p class="form-control bg-light">{{ $data->jam_pulang ? \Carbon\Carbon::parse($data->jam_pulang)->format('H:i') : 'Belum absen' }}</p>
+                            <p class="form-control bg-light">
+                                {{ $data->jam_pulang ? \Carbon\Carbon::parse($data->jam_pulang)->format('H:i') : 'Belum absen' }}
+                            </p>
                         </div>
                     </div>
                 </div>

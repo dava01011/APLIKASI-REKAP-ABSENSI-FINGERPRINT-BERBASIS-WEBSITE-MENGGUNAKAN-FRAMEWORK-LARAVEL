@@ -14,13 +14,18 @@
                             <i class="fas fa-calendar-day me-2"></i>Aktivitas Absensi Hari Ini
                         </h6>
                         <div>
-                            <a href="{{ route('admin.detail_presensi.history') }}" class="btn btn-secondary btn-sm me-2">
+                            {{-- <a href="{{ route('admin.detail_presensi.history') }}" class="btn btn-secondary btn-sm me-2">
                                 <i class="fas fa-history me-2"></i>Lihat Histori
-                            </a>
-                            <a href="{{ route('admin.detail_presensi.auto', auth()->id()) }}"
-                                class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus me-2"></i>Generate Presensi Hari Ini
-                            </a>
+                            </a> --}}
+
+                            @if (auth()->user()->role !== 'guru')
+                                <a href="{{ route('admin.detail_presensi.auto', auth()->id()) }}"
+                                    class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus me-2"></i>Generate Presensi Hari Ini
+                                </a>
+                            @endif
+
+
                         </div>
                     </div>
 
@@ -67,11 +72,18 @@
                         </div>
 
                         <div class="row mb-4">
-                            <form method="GET" action="{{ route('admin.detail_presensi.index') }}" class="row g-2">
+
+                            <form method="GET"
+                                action="{{ route(auth()->user()->role == 'guru' ? 'guru.detail_presensi.index' : 'admin.detail_presensi.index') }}"
+                                class="row g-2">
                                 <div class="col-md-6">
                                     <label class="form-label"><strong>Status Data</strong></label>
                                     <div class="form-control bg-light">
-                                        @if ($detail_presensi->count() > 0)
+                                        @if (isset($hariLibur) && $hariLibur)
+                                            <strong>Hari ini libur: {{ $hariLibur->keterangan }}</strong>
+                                            <br>
+                                            <small>tidak ada presensi pada hari libur.</small>
+                                        @elseif ($detail_presensi->count() > 0)
                                             <i class="fas fa-check-circle text-success me-2"></i>Data tersedia
                                         @else
                                             <i class="fas fa-exclamation-triangle text-warning me-2"></i>Belum ada data
@@ -92,6 +104,12 @@
                                             </option>
                                         @endforeach
                                     </select>
+                                </div>
+
+                                <div class="input-group">
+                                    <input type="text" id="searchAbsen" class="form-control form-control-sm"
+                                        placeholder="Cari user...">
+                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
                                 </div>
                             </form>
                         </div>
@@ -122,7 +140,7 @@
                                                 </td>
                                                 <td>
                                                     <span class="">
-                                                        {{ $data->user->kelas->nama_kelas }}
+                                                        {{ $data->user->kelas->nama_kelas ?? '-' }}
                                                     </span>
                                                 </td>
                                                 <td>
@@ -180,7 +198,8 @@
                                                     <br>
                                                     <small>Silakan generate presensi hari ini terlebih dahulu.</small>
                                                     <br>
-                                                    <a href="{{ route('admin.detail_presensi.auto', auth()->id()) }}"
+
+                                                    <a href="{{ route(auth()->user()->role == 'guru' ? 'guru.detail_presensi.auto' : 'admin.detail_presensi.auto') }}"
                                                         class="btn btn-primary btn-sm mt-2">
                                                         <i class="fas fa-plus me-2"></i>Generate Sekarang
                                                     </a>
@@ -204,4 +223,21 @@
         @endforeach
     @endif
 
+    {{-- Script pencarian --}}
+    <script>
+        document.getElementById("searchAbsen").addEventListener("keyup", function() {
+            const input = this.value.toLowerCase();
+            const rows = document.querySelectorAll("#presensiTable tbody tr");
+
+            rows.forEach(row => {
+                const nama = row.cells[1].textContent.toLowerCase();
+
+                if (nama.includes(input)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    </script>
 @endsection

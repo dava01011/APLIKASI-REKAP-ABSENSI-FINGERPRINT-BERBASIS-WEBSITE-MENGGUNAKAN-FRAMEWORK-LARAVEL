@@ -3,35 +3,51 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kelas;
-use Illuminate\Http\Request;
 use App\Models\DetailPresensi;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReportController extends Controller
 {
-    //laporan harian
+    /**
+     * LAPORAN HARIAN
+     *
+     * Fungsi: Menampilkan laporan presensi harian dengan filter tanggal dan kelas.
+     * Dapat diakses oleh: Admin dan Guru.
+     */
     public function harian(Request $request)
     {
-    $tanggal = $request->input('tanggal', Carbon::today()->toDateString());
-    $kelas_id = $request->input('kelas_id');
+        $tanggal = $request->input('tanggal', Carbon::today()->toDateString());
+        $kelas_id = $request->input('kelas_id');
 
-    $laporan = DetailPresensi::with(['user.kelas','presensi'])
-        ->whereHas('presensi', function($q) use ($tanggal) {
-            $q->whereDate('tanggal', $tanggal);
-        })
-        ->when($kelas_id, function($q) use ($kelas_id) {
-            $q->whereHas('user', function($q2) use ($kelas_id) {
-                $q2->where('kelas_id', $kelas_id);
-            });
-        })
-        ->get();
+        $laporan = DetailPresensi::with(['user.kelas', 'presensi'])
+            ->whereHas('presensi', function ($q) use ($tanggal) {
+                $q->whereDate('tanggal', $tanggal);
+            })
+            ->when($kelas_id, function ($q) use ($kelas_id) {
+                $q->whereHas('user', function ($q2) use ($kelas_id) {
+                    $q2->where('kelas_id', $kelas_id);
+                });
+            })
+            ->get();
 
-    $kelas = Kelas::all();
+        $kelas = Kelas::all();
 
-    return view('admin.laporan_harian', compact('laporan','tanggal','kelas'));
+        // Gunakan view berbeda jika perlu, tapi default-nya pakai admin view
+        $view = auth()->user()->role == 'guru'
+            ? 'admin.laporan_harian'
+            : 'admin.laporan_harian';
+
+        return view($view, compact('laporan', 'tanggal', 'kelas'));
     }
-    //laporan bulanan
+
+    /**
+     * LAPORAN BULANAN
+     *
+     * Fungsi: Menampilkan laporan presensi bulanan dengan filter bulan dan kelas.
+     * Dapat diakses oleh: Admin dan Guru.
+     */
     public function bulanan(Request $request)
     {
         $bulan = $request->input('bulan', Carbon::now()->format('Y-m'));
@@ -39,7 +55,7 @@ class ReportController extends Controller
 
         $laporan = DetailPresensi::with(['user.kelas', 'presensi'])
             ->whereHas('presensi', function ($q) use ($bulan) {
-                $q->where('tanggal', 'like', $bulan.'%');
+                $q->where('tanggal', 'like', $bulan . '%');
             })
             ->when($kelasId, function ($q) use ($kelasId) {
                 $q->whereHas('user', function ($q2) use ($kelasId) {
@@ -51,110 +67,77 @@ class ReportController extends Controller
 
         $kelas = Kelas::all();
 
-        return view('admin.laporan_bulanan', compact('laporan','bulan','kelas','kelasId'));
+        $view = auth()->user()->role == 'guru'
+            ? 'admin.laporan_bulanan'
+            : 'admin.laporan_bulanan';
+
+        return view($view, compact('laporan', 'bulan', 'kelas', 'kelasId'));
     }
 
-        // 🔽 Print Harian ke PDF (langsung tampil di browser)
+    /**
+     * EXPORT LAPORAN HARIAN KE PDF
+     *
+     * Fungsi: Mengekspor laporan harian ke format PDF untuk dicetak/dilihat.
+     */
     public function harianPdf(Request $request)
     {
         $tanggal = $request->input('tanggal', Carbon::today()->toDateString());
         $kelas_id = $request->input('kelas_id');
 
-        $laporan = DetailPresensi::with(['user.kelas','presensi'])
-            ->whereHas('presensi', function($q) use ($tanggal) {
+        $laporan = DetailPresensi::with(['user.kelas', 'presensi'])
+            ->whereHas('presensi', function ($q) use ($tanggal) {
                 $q->whereDate('tanggal', $tanggal);
             })
-            ->when($kelas_id, function($q) use ($kelas_id) {
-                $q->whereHas('user', function($q2) use ($kelas_id) {
+            ->when($kelas_id, function ($q) use ($kelas_id) {
+                $q->whereHas('user', function ($q2) use ($kelas_id) {
                     $q2->where('kelas_id', $kelas_id);
                 });
             })
             ->get();
 
-        $pdf = Pdf::loadView('admin.export.laporan_harian_pdf', compact('laporan','tanggal'))
-            ->setPaper('A4', 'landscape');
+        $kelas = $kelas_id ? Kelas::find($kelas_id) : null;
+
+        $view = auth()->user()->role == 'guru'
+            ? 'admin.export.laporan_harian_pdf'
+            : 'admin.export.laporan_harian_pdf';
+
+        $pdf = Pdf::loadView($view, compact('laporan', 'tanggal', 'kelas'))
+            ->setPaper('A4', 'portrait');
 
         return $pdf->stream("laporan_harian_{$tanggal}.pdf");
     }
 
-    // 🔽 Print Bulanan ke PDF (langsung tampil di browser)
+    /**
+     * EXPORT LAPORAN BULANAN KE PDF
+     *
+     * Fungsi: Mengekspor laporan bulanan ke format PDF untuk dicetak/dilihat.
+     */
     public function bulananPdf(Request $request)
     {
+        $bulan = $request->input('bulan', Carbon::now()->format('Y-m'));
+        $kelasId = $request->input('kelas_id');
 
-    $bulan = $request->input('bulan', Carbon::now()->format('Y-m'));
-    $kelasId = $request->input('kelas_id');
+        $laporan = DetailPresensi::with(['user.kelas', 'presensi'])
+            ->whereHas('presensi', function ($q) use ($bulan) {
+                $q->where('tanggal', 'like', $bulan . '%');
+            })
+            ->when($kelasId, function ($q) use ($kelasId) {
+                $q->whereHas('user', function ($q2) use ($kelasId) {
+                    $q2->where('kelas_id', $kelasId);
+                });
+            })
+            ->get()
+            ->groupBy('user_id');
 
-    $laporan = DetailPresensi::with(['user.kelas', 'presensi'])
-        ->whereHas('presensi', function ($q) use ($bulan) {
-            $q->where('tanggal', 'like', $bulan.'%');
-        })
-        ->when($kelasId, function ($q) use ($kelasId) {
-            $q->whereHas('user', function ($q2) use ($kelasId) {
-                $q2->where('kelas_id', $kelasId);
-            });
-        })
-        ->get()
-        ->groupBy('user_id');
+        $kelas = $kelasId ? Kelas::find($kelasId) : null;
 
-    $pdf = Pdf::loadView('admin.export.laporan_bulanan_pdf', compact('laporan','bulan','kelasId'))
-        ->setPaper('A4', 'landscape');
+        $view = auth()->user()->role == 'guru'
+            ? 'admin.export.laporan_bulanan_pdf'
+            : 'admin.export.laporan_bulanan_pdf';
 
-    return $pdf->stream("laporan_bulanan_{$bulan}.pdf");
-    }
+        $pdf = Pdf::loadView($view, compact('laporan', 'bulan', 'kelas'))
+            ->setPaper('A4', 'portrait');
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return $pdf->stream("laporan_bulanan_{$bulan}.pdf");
     }
 }

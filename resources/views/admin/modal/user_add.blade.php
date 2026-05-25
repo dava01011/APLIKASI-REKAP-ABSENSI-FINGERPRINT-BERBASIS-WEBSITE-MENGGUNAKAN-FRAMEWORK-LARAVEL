@@ -1,51 +1,66 @@
-<!-- Modal -->
-<div class="modal fade" id="tambahuser" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-        <form action="/tambah_user" method="post">
-            @csrf
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Tambah User</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<!-- Modal Tambah User -->
+<div class="modal fade" id="tambahuser" tabindex="-1" aria-labelledby="addSiswaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+
+            <!-- Header -->
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addSiswaLabel">
+                    <i class="fas fa-user-plus me-2"></i> Tambah User Baru
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
 
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label for="nama" class="form-label">Nama User</label>
-                    <input type="text" class="form-control" name="nama" id="nama" required>
-                </div>
+            <!-- Form -->
+            <form action="{{ route('admin.user.store') }}" method="POST">
+                @csrf
 
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" name="email" id="email" required>
-                </div>
+                <!-- Body -->
+                <div class="modal-body">
+                    <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+                        <i class="fas fa-info-circle fa-lg me-2"></i>
+                        <div>Pastikan data user diisi dengan benar sebelum disimpan.</div>
+                    </div>
 
-                <div class="mb-3">
-                    <label for="role" class="form-label">Role</label>
-                    <input type="text" class="form-control" name="role" id="role" required>
-                </div>
 
-                <div class="mb-3">
-                    <label for="kelas_id" class="form-label">Kelas</label>
-                    <select name="kelas_id" id="kelas_id" class="form-select" required>
-                        <option value="" selected disabled>Pilih kelas....</option>
-                        @foreach($kelas as $list)
-                            <option value="{{ $list->id }}">{{ $list->nama_kelas }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                    <div class="mb-3">
+                        <label for="nama" class="form-label fw-semibold">Nama Lengkap</label>
+                        <input type="text" class="form-control" name="nama" id="nama"
+                            placeholder="Masukkan nama user" required>
+                    </div>
 
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" class="form-control" name="password" id="password" required>
-                </div>
-            </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-semibold">Role</label>
+                        <select name="role" id="role" class="form-select" required>
+                            <option value="" selected disabled>-- Pilih Role --</option>
+                            <option value="admin">admin</option>
+                            <option value="guru">guru</option>
+                        </select>
+                    </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
-            </div>
-        </form>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email</label>
+                        <input type="email" class="form-control" name="email" id="email"
+                            placeholder="contoh: admin@email.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" name="password" id="password"
+                            placeholder="Masukkan password untuk user" required>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Simpan Data
+                        </button>
+                    </div>
+            </form>
+        </div>
     </div>
-  </div>
 </div>

@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JamBelajar;
 use Illuminate\Http\Request;
 
-class SettingsController extends Controller
+class JamBelajarController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
+        // Ambil semua data jam Belajar dan urutkan berdasarkan tanggal
+    // Ambil semua data jam belajar
+    $jam_belajar = JamBelajar::orderBy('id', 'asc')->get();
+
+    // Kirim ke view
+    return view('jam_belajar.index', compact('jam_belajar'));
+
+
     }
 
     /**

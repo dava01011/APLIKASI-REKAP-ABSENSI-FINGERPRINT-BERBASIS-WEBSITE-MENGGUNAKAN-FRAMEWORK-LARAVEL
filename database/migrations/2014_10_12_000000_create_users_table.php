@@ -18,7 +18,7 @@ return new class extends Migration
         $table->string('password');
         $table->enum('role', ['admin', 'petugas', 'guru', 'siswa']); // enum dengan nama kolom "role"
         $table->unsignedBigInteger('kelas_id')->nullable();
-        $table->varchar('enroll_id', 100); // ID unik dari alat fingerprint
+        $table->integer('NIS'); // NIS
         $table->rememberToken();
         $table->timestamps();
 

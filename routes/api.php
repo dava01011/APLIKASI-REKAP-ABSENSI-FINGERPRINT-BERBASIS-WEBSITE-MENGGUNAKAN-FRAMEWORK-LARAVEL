@@ -2,76 +2,44 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Models\User;
-use App\Models\Presensi;
-use App\Models\DetailPresensi;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\FingerprintController;
 
-// API untuk enroll fingerprint
-Route::post('/enroll', function (Request $request) {
-    $userId = $request->input('user_id');
 
-    $user = User::find($userId);
-    if (!$user) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'User tidak ditemukan'
-        ], 404);
-    }
+/*
+|--------------------------------------------------------------------------
+| API Routes untuk ESP32 dan Web Admin
+|--------------------------------------------------------------------------
+*/
 
-    // Balikin ke ESP32 untuk diproses enroll
-    return response()->json([
-        'status' => 'success',
-        'message' => "Mulai proses enroll untuk {$user->name}",
-        'enroll_id' => $user->id
-    ]);
+// ENDPOINTS UNTUK ESP32 (TANPA AUTH/CSRF)
+Route::get('/check-enroll', [FingerprintController::class, 'checkEnroll']);
+Route::post('/complete-enroll', [FingerprintController::class, 'completeEnroll']);
+Route::post('/attendance', [FingerprintController::class, 'attendance']);
+Route::get('/reset-database', [FingerprintController::class, 'resetDatabase']);
+Route::post('/clear-enroll', [FingerprintController::class, 'clearEnroll']);
+
+Route::get('/get-enroll-status', [FingerprintController::class, 'getEnrollStatus']);
+
+// ENDPOINTS UNTUK WEB ADMIN (DENGAN CSRF)
+Route::middleware(['web'])->prefix('admin')->group(function () {
+    Route::post('/trigger-enroll', [FingerprintController::class, 'triggerEnroll']);
+    Route::post('/trigger-reset', [FingerprintController::class, 'triggerReset']);
+        // NEW: Complete reset system
+    Route::post('/reset-complete-system', [FingerprintController::class, 'resetCompleteSystem']);
+    Route::get('/check-reset-status', [FingerprintController::class, 'checkResetStatus']);
 });
 
-// API untuk absensi
-Route::post('/fingerprint', function (Request $request) {
-    $fingerId = $request->input('fingerprint_id');
-
-    $user = User::find($fingerId);
-    if (!$user) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'User tidak ditemukan'
-        ], 404);
-    }
-
-    $presensi = Presensi::firstOrCreate(
-        ['tanggal' => now()->toDateString()],
-        ['keterangan' => 'Presensi otomatis']
-    );
-
-    $detail = DetailPresensi::firstOrCreate(
-        ['presensi_id' => $presensi->id, 'user_id' => $user->id],
-        ['status' => 'alpha']
-    );
-
-    if (is_null($detail->jam_masuk)) {
-        $detail->update([
-            'status' => 'hadir',
-            'jam_masuk' => now()
-        ]);
-        $message = "Jam masuk dicatat untuk {$user->name}";
-    } elseif (is_null($detail->jam_pulang)) {
-        $detail->update([
-            'jam_pulang' => now()
-        ]);
-        $message = "Jam pulang dicatat untuk {$user->name}";
-    } else {
-        $message = "{$user->name} sudah absen masuk & pulang.";
-    }
-
-    return response()->json([
-        'status' => 'success',
-        'message' => $message,
-        'data' => $detail
-    ]);
-});
+// REAL-TIME STATUS ENDPOINT
+Route::get('/realtime-status', [FingerprintController::class, 'getRealtimeStatus']);
+Route::post('/set-status', [FingerprintController::class, 'setRealtimeStatus']);
+//  ENROLL PROGRESS & CONTROL
+Route::get('/enroll-progress', [FingerprintController::class, 'getEnrollProgress']);
+Route::post('/cancel-enroll', [FingerprintController::class, 'cancelEnroll']);
+// // Reset system (dengan CSRF protection)
+// Route::middleware(['web'])->prefix('admin')->group(function () {
+//     Route::post('/trigger-enroll', [FingerprintController::class, 'triggerEnroll']);
+//     Route::post('/trigger-reset', [FingerprintController::class, 'triggerReset']);
 
 
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+// });
