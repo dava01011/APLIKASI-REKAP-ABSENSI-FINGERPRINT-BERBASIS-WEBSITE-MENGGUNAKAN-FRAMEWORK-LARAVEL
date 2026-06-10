@@ -143,7 +143,7 @@
         {{-- ========== ROW 2: CHART & KELAS ========== --}}
         <div class="row g-3 mb-4">
             <div class="col-xl-8">
-                <div class="card">
+                <div class="card h-100">
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
                             <h6 class="mb-0 fw-semibold">
@@ -168,40 +168,43 @@
                 </div>
             </div>
 
-            <div class="col-xl-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h6 class="mb-0 fw-semibold">
-                            <i class="fas fa-school me-2" style="color: #10b981;"></i>
-                            Kehadiran Per Kelas
-                        </h6>
+<div class="col-xl-4">
+    <div class="card h-100">
+        <div class="card-header">
+            <h6 class="mb-0 fw-semibold">
+                <i class="fas fa-school me-2" style="color: #10b981;"></i>
+                Kehadiran Per Kelas
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div style="max-height: 420px; overflow-y: auto;">
+                @forelse($kelasStats as $kelas)
+                    <div class="kelas-row">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark small">{{ $kelas->nama_kelas }}</span>
+                            <span class="badge {{ $kelas->persentase == 0 ? 'badge-soft-secondary' : 'badge-soft-success' }}">
+                                {{ $kelas->persentase }}%
+                            </span>
+                        </div>
+                        <div class="progress progress-soft mb-1" style="height: 5px;">
+                            <div class="progress-bar bg-success" style="width: {{ $kelas->persentase }}%"
+                                role="progressbar"></div>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-users fa-xs me-1"></i>
+                            {{ $kelas->hadir }}/{{ $kelas->total_siswa }} siswa hadir
+                        </small>
                     </div>
-                    <div class="card-body">
-                        @forelse($kelasStats as $index => $kelas)
-                            <div class="mb-3">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-semibold text-dark small">{{ $kelas->nama_kelas }}</span>
-                                    <span class="badge badge-soft-success">{{ $kelas->persentase }}%</span>
-                                </div>
-                                <div class="progress progress-soft">
-                                    <div class="progress-bar bg-success" style="width: {{ $kelas->persentase }}%"
-                                        role="progressbar"></div>
-                                </div>
-                                <small class="text-muted mt-1 d-block">
-                                    <i class="fas fa-users fa-xs me-1"></i>
-                                    {{ $kelas->hadir }}/{{ $kelas->total_siswa }} siswa hadir
-                                </small>
-                            </div>
-                        @empty
-                            <div class="text-center text-muted py-5">
-                                <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
-                                <p class="mb-0 small">Belum ada data kehadiran</p>
-                            </div>
-                        @endforelse
+                @empty
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                        <p class="mb-0 small">Belum ada data kehadiran</p>
                     </div>
-                </div>
+                @endforelse
             </div>
         </div>
+    </div>
+</div>
 
         {{-- ========== ROW 3: QUICK STATS ========== --}}
         <div class="row g-3 mb-4">
@@ -247,7 +250,7 @@
         <div class="row g-3 mb-4">
             <!-- Siswa Hadir -->
             <div class="col-xl-4 col-md-12">
-                <div class="card">
+                <div class="card" h-100>
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h6 class="mb-0 fw-semibold">
                             <i class="fas fa-user-check me-2" style="color: #10b981;"></i>
@@ -556,6 +559,40 @@
 
     {{-- ========== CLEAN STYLES ========== --}}
     <style>
+        /* Badge tambahan */
+.badge-soft-secondary {
+    background: var(--gray-100);
+    color: var(--gray-500);
+    border: 1px solid var(--gray-200);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+        /* Kehadiran Per Kelas - redesign */
+.kelas-row {
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid var(--gray-100);
+}
+.kelas-row:last-child {
+    border-bottom: none;
+}
+
+.badge-pct {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.badge-pct-green {
+    background: var(--color-green-light);
+    color: #065f46;
+    border: 1px solid #d1fae5;
+}
+.badge-pct-zero {
+    background: var(--gray-100);
+    color: var(--gray-500);
+    border: 1px solid var(--gray-200);
+}
         /* ========== COLOR PALETTE (Soft & Clean) ========== */
         :root {
             --color-blue: #6366f1;
